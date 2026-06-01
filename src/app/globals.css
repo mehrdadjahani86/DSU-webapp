@@ -1,0 +1,162 @@
+@import "tailwindcss";
+
+:root {
+  /* Brand palette */
+  --honey: #f4ac45;
+  --honey-600: #e0962f;
+  --teal: #92bfb1;
+  --teal-600: #6fa496;
+  --ink: #243b36;
+  --muted: #6b7d78;
+  --background: #ffffff;
+  --foreground: #1f2d2a;
+  --card: rgba(255, 255, 255, 0.55);
+  --card-strong: rgba(255, 255, 255, 0.78);
+  --border-glass: rgba(255, 255, 255, 0.6);
+  --ring-teal: rgba(146, 191, 177, 0.45);
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-honey: var(--honey);
+  --color-honey-600: var(--honey-600);
+  --color-teal: var(--teal);
+  --color-teal-600: var(--teal-600);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --font-sans: var(--font-vazir), system-ui, sans-serif;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-vazir), system-ui, sans-serif;
+  min-height: 100dvh;
+  position: relative;
+  overflow-x: hidden;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Decorative brand background blobs behind the glass UI */
+.app-bg {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 50% at 85% 0%, rgba(244, 172, 69, 0.22), transparent 70%),
+    radial-gradient(55% 45% at 10% 8%, rgba(146, 191, 177, 0.28), transparent 70%),
+    radial-gradient(70% 60% at 50% 110%, rgba(244, 172, 69, 0.16), transparent 70%),
+    #ffffff;
+}
+.app-bg::before,
+.app-bg::after {
+  content: "";
+  position: absolute;
+  border-radius: 9999px;
+  filter: blur(60px);
+  opacity: 0.55;
+}
+.app-bg::before {
+  width: 340px;
+  height: 340px;
+  background: var(--teal);
+  top: -80px;
+  inset-inline-start: -80px;
+}
+.app-bg::after {
+  width: 320px;
+  height: 320px;
+  background: var(--honey);
+  bottom: 40px;
+  inset-inline-end: -90px;
+}
+
+/* Glassmorphism */
+.glass {
+  background: var(--card);
+  backdrop-filter: blur(18px) saturate(140%);
+  -webkit-backdrop-filter: blur(18px) saturate(140%);
+  border: 1px solid var(--border-glass);
+  box-shadow: 0 10px 30px -12px rgba(36, 59, 54, 0.18);
+}
+.glass-strong {
+  background: var(--card-strong);
+  backdrop-filter: blur(22px) saturate(150%);
+  -webkit-backdrop-filter: blur(22px) saturate(150%);
+  border: 1px solid rgba(255, 255, 255, 0.7);
+  box-shadow: 0 14px 40px -14px rgba(36, 59, 54, 0.25);
+}
+
+.btn-primary {
+  background: linear-gradient(135deg, var(--honey), var(--honey-600));
+  color: #fff;
+  box-shadow: 0 10px 24px -10px rgba(244, 172, 69, 0.7);
+}
+.btn-primary:active {
+  transform: translateY(1px);
+}
+.btn-teal {
+  background: linear-gradient(135deg, var(--teal), var(--teal-600));
+  color: #173029;
+  box-shadow: 0 10px 24px -10px rgba(146, 191, 177, 0.7);
+}
+
+/* Inputs */
+.field {
+  background: rgba(255, 255, 255, 0.7);
+  border: 1px solid rgba(146, 191, 177, 0.45);
+  border-radius: 1rem;
+  outline: none;
+  transition: box-shadow 0.15s, border-color 0.15s;
+}
+.field:focus {
+  border-color: var(--teal-600);
+  box-shadow: 0 0 0 4px var(--ring-teal);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-thumb {
+  background: rgba(146, 191, 177, 0.5);
+  border-radius: 8px;
+}
+
+@keyframes float-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+.animate-in {
+  animation: float-in 0.35s ease both;
+}
+
+@keyframes pop {
+  0% { transform: scale(0.9); opacity: 0; }
+  60% { transform: scale(1.03); }
+  100% { transform: scale(1); opacity: 1; }
+}
+.animate-pop {
+  animation: pop 0.3s ease both;
+}
+
+/* Prose-ish content for microlessons */
+.lesson-content p { line-height: 2; margin: 0.5rem 0; color: var(--foreground); }
+.lesson-content strong { color: var(--ink); }
