@@ -1,0 +1,40 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+}
+
+/// Singleton row holding app-wide config, onboarding sets, and course catalog.
+model AppState {
+  id             Int    @id @default(1)
+  config         String
+  onboardingSets String
+  courses        String
+}
+
+/// Full user document (JSON) — roadmap, progress, profile, etc.
+model UserRecord {
+  id   String @id
+  data String
+}
+
+/// Shared AI-generated lesson content keyed by certificate + lesson title.
+model SharedLessonCache {
+  cacheKey      String @id
+  certificateId String
+  lessonTitle   String
+  content       String
+  createdAt     String
+
+  @@index([certificateId, lessonTitle])
+}
+
+/// Simple in-memory-style rate limit buckets persisted for dev restarts.
+model RateLimitBucket {
+  id          String @id
+  count       Int
+  windowStart String
+}

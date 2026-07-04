@@ -1,0 +1,29 @@
+# Dependencies
+node_modules
+npm-debug.log*
+
+# Next.js
+.next
+out
+
+# Git / IDE
+.git
+.gitignore
+.cursor
+.vscode
+*.md
+!README.md
+
+# Runtime data (mounted as volume in Docker)
+data
+
+# Env secrets (passed via env_file at runtime)
+.env
+.env.local
+.env.*.local
+
+# Misc
+.DS_Store
+*.pem
+coverage
+terminals

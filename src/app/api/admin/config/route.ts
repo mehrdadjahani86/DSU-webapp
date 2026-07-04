@@ -16,6 +16,7 @@ export async function PUT(request: Request) {
     model?: string;
     topics?: string[];
     prompts?: Partial<PromptTemplates>;
+    appIcon?: string;
   };
   const config = await mutate((db) => {
     if (typeof body.model === "string" && body.model.trim())
@@ -24,6 +25,7 @@ export async function PUT(request: Request) {
     if (body.prompts && typeof body.prompts === "object") {
       db.config.prompts = { ...db.config.prompts, ...body.prompts };
     }
+    if (body.appIcon !== undefined) db.config.appIcon = body.appIcon || undefined;
     return db.config;
   });
   return Response.json({ config });

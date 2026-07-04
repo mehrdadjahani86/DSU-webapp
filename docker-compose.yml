@@ -1,0 +1,23 @@
+services:
+  miras:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: miras-webapp
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env.local
+    environment:
+      NODE_ENV: production
+      HOSTNAME: 0.0.0.0
+      PORT: 3000
+      DATABASE_URL: file:/app/data/miras.db
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      BILLING_ENABLED: "false"
+    volumes:
+      - miras_data:/app/data
+    restart: unless-stopped
+
+volumes:
+  miras_data:

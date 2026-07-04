@@ -55,7 +55,7 @@ function ProfileView({ user }: { user: User }) {
       </div>
 
       {allDone && (
-        <Certificate name={user.callName} />
+        <Certificate user={user} />
       )}
 
       {p?.summary && (
@@ -122,20 +122,41 @@ function ProfileView({ user }: { user: User }) {
   );
 }
 
-function Certificate({ name }: { name: string }) {
+function Certificate({ user }: { user: User }) {
   const date = new Date().toLocaleDateString("fa-IR");
+  const certTitle = user.roadmap?.goal ?? "مسیر یادگیری";
+
   return (
     <div className="animate-pop rounded-3xl border-2 border-honey/50 bg-gradient-to-br from-honey/15 to-teal/15 p-6 text-center backdrop-blur">
       <p className="text-3xl">🎓</p>
       <p className="mt-2 text-xs text-muted">گواهینامه پایان دوره</p>
-      <h2 className="mt-1 text-lg font-bold text-ink">{name}</h2>
+      <h2 className="mt-1 text-lg font-bold text-ink">{user.callName}</h2>
       <p className="mt-2 text-sm leading-7 text-ink">
-        مسیر «مبانی دیجیتال مارکتینگ» را با موفقیت به پایان رساند.
+        «{certTitle}» را با موفقیت به پایان رساند.
       </p>
-      <p className="mt-3 text-xs text-muted">دانشگاه دیجیتال · {date}</p>
-      <p className="mt-4 text-[11px] text-teal-600">
-        می‌تونی این دستاورد رو توی LinkedIn به اشتراک بگذاری.
-      </p>
+      <p className="mt-3 text-xs text-muted">Miras · آکادمی هوشمند میراث · {date}</p>
+      <div className="mt-4 flex flex-col gap-2">
+        <p className="text-[11px] text-teal-600">
+          این دستاورد را می‌توانی در LinkedIn به اشتراک بگذاری.
+        </p>
+        <button
+          onClick={() => {
+            const text = `من «${certTitle}» را در آکادمی هوشمند میراث (Miras) به پایان رساندم! 🎓`;
+            const url = `https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(window.location.origin)}`;
+            window.open(
+              `https://www.linkedin.com/shareArticle?mini=true&url=${encodeURIComponent(window.location.origin)}&title=${encodeURIComponent(text)}`,
+              "_blank",
+              "width=600,height=500",
+            );
+          }}
+          className="mx-auto flex items-center gap-2 rounded-2xl bg-[#0077B5] px-5 py-2.5 text-xs font-semibold text-white"
+        >
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M19 0h-14c-2.761 0-5 2.239-5 5v14c0 2.761 2.239 5 5 5h14c2.762 0 5-2.239 5-5v-14c0-2.761-2.238-5-5-5zm-11 19h-3v-11h3v11zm-1.5-12.268c-.966 0-1.75-.79-1.75-1.764s.784-1.764 1.75-1.764 1.75.79 1.75 1.764-.783 1.764-1.75 1.764zm13.5 12.268h-3v-5.604c0-3.368-4-3.113-4 0v5.604h-3v-11h3v1.765c1.396-2.586 7-2.777 7 2.476v6.759z" />
+          </svg>
+          اشتراک‌گذاری در LinkedIn
+        </button>
+      </div>
     </div>
   );
 }

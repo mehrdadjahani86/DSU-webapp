@@ -1,7 +1,6 @@
-import { getDB } from "./db";
+import { getStore } from "./store";
 import { DEFAULT_MODEL } from "./defaults";
-
-const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
+import { aiApiKey, aiBaseUrl } from "./config";
 
 export class AIError extends Error {
   status?: number;
@@ -19,8 +18,8 @@ interface ChatMessage {
 
 async function resolveModel(): Promise<string> {
   try {
-    const db = await getDB();
-    return db.config.model || DEFAULT_MODEL;
+    const config = await getStore().getConfig();
+    return config.model || DEFAULT_MODEL;
   } catch {
     return DEFAULT_MODEL;
   }
@@ -28,19 +27,20 @@ async function resolveModel(): Promise<string> {
 
 const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
-export async function callOpenRouter(
+/** Call GapGPT (OpenAI-compatible chat completions API). */
+export async function callChatCompletion(
   messages: ChatMessage[],
   opts: { temperature?: number; maxTokens?: number; model?: string } = {},
 ): Promise<string> {
-  const apiKey = process.env.OPENROUTER_API_KEY;
+  const apiKey = aiApiKey();
   if (!apiKey) {
     throw new AIError(
-      "کلید OpenRouter تنظیم نشده است. مقدار OPENROUTER_API_KEY را در فایل .env.local قرار دهید.",
+      "کلید GapGPT تنظیم نشده است. مقدار GAPGPT_API_KEY را در فایل .env.local قرار دهید.",
     );
   }
   const model = opts.model || (await resolveModel());
+  const url = `${aiBaseUrl()}/chat/completions`;
 
-  // Free-tier models are flaky (429 / 5xx). Retry a few times with backoff.
   const MAX_ATTEMPTS = 4;
   let lastError: AIError | null = null;
 
@@ -50,14 +50,12 @@ export async function callOpenRouter(
 
     let res: Response;
     try {
-      res = await fetch(OPENROUTER_URL, {
+      res = await fetch(url, {
         method: "POST",
         signal: controller.signal,
         headers: {
           Authorization: `Bearer ${apiKey}`,
           "Content-Type": "application/json",
-          "HTTP-Referer": "http://localhost:3000",
-          "X-Title": "Digital School",
         },
         body: JSON.stringify({
           model,
@@ -114,6 +112,9 @@ export async function callOpenRouter(
   throw lastError ?? new AIError("خطای ناشناخته در سرویس هوش مصنوعی.");
 }
 
+/** @deprecated Use callChatCompletion — kept for internal compatibility. */
+export const callOpenRouter = callChatCompletion;
+
 /**
  * Extract the first balanced JSON object/array from a raw model response that
  * may be wrapped in markdown code fences or surrounded by prose.
@@ -121,7 +122,6 @@ export async function callOpenRouter(
 export function extractJson(raw: string): string {
   let text = raw.trim();
 
-  // Strip ```json ... ``` or ``` ... ``` fences.
   const fence = text.match(/```(?:json)?\s*([\s\S]*?)```/i);
   if (fence) text = fence[1].trim();
 
@@ -171,7 +171,7 @@ export async function callJson<T>(
 ): Promise<T> {
   let lastErr: unknown;
   for (let attempt = 0; attempt < 2; attempt++) {
-    const raw = await callOpenRouter(messages, opts);
+    const raw = await callChatCompletion(messages, opts);
     try {
       return JSON.parse(extractJson(raw)) as T;
     } catch (err) {

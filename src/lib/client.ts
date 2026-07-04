@@ -7,20 +7,23 @@ import type {
   QuizAttempt,
   User,
 } from "./types";
+import {
+  readStoredUserId,
+  writeStoredUserId,
+  clearStoredUserId,
+} from "./identity";
 
-const USER_KEY = "dsu_user_id";
-
+/** Read stored user id — migrates from old dsu_user_id key transparently. */
 export function getUserId(): string | null {
-  if (typeof window === "undefined") return null;
-  return window.localStorage.getItem(USER_KEY);
+  return readStoredUserId();
 }
 
 export function setUserId(id: string): void {
-  window.localStorage.setItem(USER_KEY, id);
+  writeStoredUserId(id);
 }
 
 export function clearUserId(): void {
-  window.localStorage.removeItem(USER_KEY);
+  clearStoredUserId();
 }
 
 async function jsonFetch<T>(url: string, init?: RequestInit): Promise<T> {
@@ -85,8 +88,62 @@ export function generateQuiz(userId: string, stageId: string, lessonId: string) 
 }
 
 export function submitQuiz(userId: string, attempt: QuizAttempt) {
-  return jsonFetch<{ user: User; profileUpdated: boolean }>("/api/quiz/submit", {
+  return jsonFetch<{ user: User }>("/api/quiz/submit", {
     method: "POST",
     body: JSON.stringify({ userId, attempt }),
+  });
+}
+
+export function ackNotifications(userId: string, ids: string[]) {
+  return jsonFetch<{ ok: boolean }>("/api/notifications/ack", {
+    method: "POST",
+    body: JSON.stringify({ userId, ids }),
+  });
+}
+
+export function pregenerateQuiz(
+  userId: string,
+  stageId: string,
+  lessonId: string,
+) {
+  return jsonFetch<{ ok: boolean }>("/api/quiz/pregen", {
+    method: "POST",
+    body: JSON.stringify({ userId, stageId, lessonId }),
+  });
+}
+
+export function triggerRoadmapBuild(userId: string) {
+  return jsonFetch<{ ok: boolean; status: string }>("/api/roadmap/build", {
+    method: "POST",
+    body: JSON.stringify({ userId }),
+  });
+}
+
+export function getCourses() {
+  return jsonFetch<{ courses: import("./types").CourseTopic[] }>("/api/courses");
+}
+
+export function selectCourse(
+  userId: string,
+  topicId: string,
+  certificateId: string,
+) {
+  return jsonFetch<{ user: User }>("/api/courses", {
+    method: "POST",
+    body: JSON.stringify({ userId, topicId, certificateId }),
+  });
+}
+
+export function generateStageExam(userId: string, stageId: string) {
+  return jsonFetch<{ quiz: Quiz }>("/api/stage-exam", {
+    method: "POST",
+    body: JSON.stringify({ userId, stageId }),
+  });
+}
+
+export function submitStageExam(userId: string, attempt: import("./types").StageExamAttempt) {
+  return jsonFetch<{ user: User }>("/api/stage-exam", {
+    method: "POST",
+    body: JSON.stringify({ userId, stageId: attempt.stageId, action: "submit", attempt }),
   });
 }

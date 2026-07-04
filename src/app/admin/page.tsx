@@ -9,8 +9,10 @@ import type {
   User,
 } from "@/lib/types";
 import { Loading, PrimaryButton, Spinner } from "@/components/ui";
+import CoursesTab from "@/components/admin/CoursesTab";
+import IconUpload from "@/components/IconUpload";
 
-type Tab = "users" | "config" | "onboarding";
+type Tab = "users" | "config" | "onboarding" | "courses";
 
 export default function AdminPage() {
   const [authed, setAuthed] = useState<boolean | null>(null);
@@ -47,8 +49,9 @@ export default function AdminPage() {
         {(
           [
             ["users", "کاربران"],
-            ["config", "تنظیمات و پرامپت‌ها"],
-            ["onboarding", "سؤالات آنبوردینگ"],
+            ["courses", "دوره‌ها"],
+            ["config", "تنظیمات"],
+            ["onboarding", "آنبوردینگ"],
           ] as [Tab, string][]
         ).map(([key, label]) => (
           <button
@@ -64,6 +67,7 @@ export default function AdminPage() {
       </div>
 
       {tab === "users" && <UsersTab />}
+      {tab === "courses" && <CoursesTab />}
       {tab === "config" && <ConfigTab />}
       {tab === "onboarding" && <OnboardingTab />}
     </div>
@@ -305,12 +309,13 @@ function UserEditor({ id, onBack }: { id: string; onBack: () => void }) {
 
 // ---------------- Config ----------------
 const PROMPT_LABELS: Record<string, string> = {
-  profile: "پرامپت ساخت پروفایل و تگ‌ها",
+  profile: "پرامپت ساخت پروفایل",
   roadmap: "پرامپت ساخت نقشه راه",
   diagnostic: "پرامپت آزمون تشخیصی",
   lesson: "پرامپت میکروکلاس",
   quiz: "پرامپت کوییز",
-  quizReview: "پرامپت به‌روزرسانی پروفایل بعد از کوییز",
+  quizReview: "پرامپت به‌روزرسانی پروفایل",
+  stageExam: "پرامپت آزمون پایان سرفصل",
 };
 
 function ConfigTab() {
@@ -336,6 +341,7 @@ function ConfigTab() {
         model: config.model,
         topics: config.topics,
         prompts: config.prompts,
+        appIcon: config.appIcon,
       }),
     });
     setSaving(false);
@@ -344,7 +350,12 @@ function ConfigTab() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Field label="مدل هوش مصنوعی (OpenRouter)">
+      <IconUpload
+        label="آیکون اپ"
+        value={config.appIcon}
+        onChange={(appIcon) => setConfig({ ...config, appIcon })}
+      />
+      <Field label="مدل هوش مصنوعی">
         <input
           value={config.model}
           onChange={(e) => setConfig({ ...config, model: e.target.value })}
@@ -574,3 +585,6 @@ function Field({
     </div>
   );
 }
+
+// ---------------- Courses ----------------
+// CoursesTab lives in @/components/admin/CoursesTab.tsx

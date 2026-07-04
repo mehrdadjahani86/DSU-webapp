@@ -2,6 +2,8 @@
 
 import Link from "next/link";
 
+export { AiLoading, AiThinking } from "@/components/AiLoading";
+
 export function Spinner({ className = "" }: { className?: string }) {
   return (
     <svg
@@ -27,21 +29,6 @@ export function Loading({ text = "در حال آماده‌سازی..." }: { tex
     <div className="flex flex-col items-center justify-center gap-3 py-16 text-muted">
       <Spinner className="h-8 w-8" />
       <p className="text-sm">{text}</p>
-    </div>
-  );
-}
-
-export function AiThinking({ text }: { text: string }) {
-  return (
-    <div className="glass animate-in flex flex-col items-center gap-4 rounded-3xl p-8 text-center">
-      <div className="relative flex h-16 w-16 items-center justify-center">
-        <span className="absolute inset-0 animate-ping rounded-full bg-honey/30" />
-        <span className="relative flex h-12 w-12 items-center justify-center rounded-full btn-primary">
-          <SparkIcon />
-        </span>
-      </div>
-      <p className="text-sm font-medium text-ink">{text}</p>
-      <p className="text-xs text-muted">هوش مصنوعی در حال کار است، چند لحظه صبر کن…</p>
     </div>
   );
 }

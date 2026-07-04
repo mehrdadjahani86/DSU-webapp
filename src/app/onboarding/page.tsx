@@ -8,11 +8,13 @@ import {
   setUserId,
   getUserId,
 } from "@/lib/client";
+import { useSound } from "@/lib/sound";
 import type { OnboardingQuestion } from "@/lib/types";
 import { Loading, PrimaryButton, ProgressBar, ErrorBox } from "@/components/ui";
 
 export default function OnboardingPage() {
   const router = useRouter();
+  const { play } = useSound();
   const [questions, setQuestions] = useState<OnboardingQuestion[] | null>(null);
   const [version, setVersion] = useState(1);
   const [step, setStep] = useState(0);
@@ -44,6 +46,7 @@ export default function OnboardingPage() {
   const next = async () => {
     if (!canNext) return;
     if (!isLast) {
+      play("onboardingStep");
       setStep((s) => s + 1);
       return;
     }
@@ -52,7 +55,7 @@ export default function OnboardingPage() {
     try {
       const { user } = await createUser(answers, version);
       setUserId(user.id);
-      router.push("/diagnostic");
+      router.push("/select-course");
     } catch (e) {
       setError(e instanceof Error ? e.message : "خطا");
       setSubmitting(false);

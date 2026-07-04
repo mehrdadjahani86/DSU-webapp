@@ -1,7 +1,8 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
 import "./globals.css";
-import BottomNav from "@/components/BottomNav";
+import AppShell from "@/components/AppShell";
+import NotificationProvider from "@/components/NotificationProvider";
 
 const vazir = localFont({
   src: [
@@ -15,9 +16,9 @@ const vazir = localFont({
 });
 
 export const metadata: Metadata = {
-  title: "دانشگاه دیجیتال | مسیر یادگیری شخصی‌سازی‌شده",
+  title: "Miras | آکادمی هوشمند میراث",
   description:
-    "دانشگاه دیجیتال هوشمند — مسیر یادگیری دیجیتال مارکتینگ شخصی‌سازی‌شده با هوش مصنوعی.",
+    "آکادمی هوشمند میراث — مسیر یادگیری دیجیتال مارکتینگ شخصی‌سازی‌شده با هوش مصنوعی.",
   manifest: "/manifest.webmanifest",
 };
 
@@ -36,10 +37,9 @@ export default function RootLayout({
     <html lang="fa" dir="rtl" className={vazir.variable}>
       <body className="antialiased">
         <div className="app-bg" aria-hidden />
-        <div className="mx-auto flex min-h-dvh w-full max-w-md flex-col">
-          <main className="flex-1 px-4 pb-28 pt-4">{children}</main>
-          <BottomNav />
-        </div>
+        <NotificationProvider>
+          <AppShell>{children}</AppShell>
+        </NotificationProvider>
       </body>
     </html>
   );

@@ -1,81 +1,114 @@
-# دانشگاه دیجیتال (Digital University)
+# Miras — آکادمی هوشمند میراث
 
-یک وب‌اپلیکیشن آموزشی **موبایل‌محور** و هوش‌مصنوعی‌محور برای یادگیری **دیجیتال مارکتینگ**. اپلیکیشن بر اساس پاسخ‌های کاربر و یک آزمون تشخیصی تطبیقی، با کمک هوش مصنوعی یک **پروفایل**، **نقشه راه شخصی**، **میکروکلاس‌ها** و **کوییز‌های اختصاصی** می‌سازد و پروفایل کاربر را بعد از هر کوییز به‌روز می‌کند.
+یک وب‌اپلیکیشن آموزشی **موبایل‌محور** و هوش‌مصنوعی‌محور برای یادگیری دیجیتال مارکتینگ. با آنبوردینگ و آزمون تشخیصی تطبیقی، یک **پروفایل**، **نقشه راه شخصی**، **میکروکلاس‌ها** و **کوییزهای اختصاصی** برای هر کاربر می‌سازد.
 
-ساخته‌شده با **Next.js (App Router) + TypeScript + Tailwind CSS v4**، طراحی RTL با فونت **Vazirmatn**، استایل **glassmorphism** و رنگ‌های برند (Honey Bronze `#F4AC45` + Muted Teal `#92BFB1` + پس‌زمینه سفید). منوی اصلی پایین صفحه است.
+ساخته‌شده با **Next.js (App Router) + TypeScript + Tailwind CSS v4 + Prisma + SQLite**، طراحی RTL با فونت **Vazirmatn** و استایل glassmorphism.
 
-> این فاز اول (MVP) است. داده‌ها در یک دیتابیس فایل‌محور (`data/db.json`) ذخیره می‌شوند تا اجرای لوکال بدون نیاز به دیتابیس خارجی ساده باشد.
+> **MVP لوکال — همه دوره‌ها رایگان.** زیرساخت billing آماده است ولی خاموش (`BILLING_ENABLED=false`).
 
 ---
 
 ## امکانات
 
-- **آنبوردینگ**: ۴ سؤال خودمونی (اسم، علایق/نقاط قوت و ضعف، شغل و تحصیلات، شغل رویایی).
-- **آزمون تشخیصی تطبیقی**: سختی سؤال‌ها بر اساس پاسخ‌های قبلی بالا/پایین می‌رود.
-- **پروفایل و تگ‌ها**: هوش مصنوعی تگ‌های مجزا و قابل‌تشخیص می‌سازد (مثلاً «دیپلم»، «ضعف در ریاضی»).
-- **نقشه راه شخصی**: مراحل قابل کلیک؛ روی هر مرحله بزنی می‌بینی قراره چی یاد بگیری.
-- **میکروکلاس**: محتوای ساختاریافته شامل پاراگراف، فهرست، **جدول رسپانسیو**، **فلوچارت**، نکته و کد — همه با فونت و رنگ برنامه.
-- **کوییز**: سؤال، گزینه‌ها، پاسخ درست و توضیح کوتاه «چرا این جواب درسته».
-- **به‌روزرسانی پروفایل**: بعد از هر کوییز، تگ‌ها و نقاط قوت/ضعف توسط هوش مصنوعی اصلاح می‌شوند.
-- **پیشرفت، امتیاز (XP) و Streak روزانه** و **گواهینامه** پایان مسیر.
-- **پنل مدیریت** (آدرس مخفی): ویرایش کاربران و تگ‌ها، ویرایش قالب پرامپت‌ها و مدل، و مدیریت سؤالات آنبوردینگ به‌صورت **نسخه‌بندی‌شده** (کاربران قبلی پاسخ‌هایشان معتبر می‌ماند).
+- **آنبوردینگ** → انتخاب موضوع/سرتیفیکیت → آزمون تشخیصی تطبیقی
+- **نقشه راه شخصی** با AI بر اساس سرفصل‌های سرتیفیکیت
+- **قفل سرفصل**: هر سرفصل با آزمون پایان سرفصل (۱۰ سؤال، ≥۷۰٪) باز می‌شود
+- **میکروکلاس**: محتوای block-based (heading, list, table, flow, callout, …) تولیدشده توسط AI
+- **کوییز ۵ سؤالی** (۳ سؤال درس + ۲ مرور اشتباهات قبلی) با UI تک‌سؤالی اسلاید
+- **کش اشتراکی درس**: یک درس برای همه کاربران یک‌بار تولید می‌شود
+- **Rate limiting** روی endpointهای AI
+- **گواهینامه** پایان دوره با دکمه اشتراک‌گذاری LinkedIn
+- **پنل مدیریت**: مدیریت دوره‌ها، سرتیفیکیت‌ها، سرفصل‌ها، کاربران، پرامپت‌ها
 
 ---
 
 ## اجرای لوکال
 
-نیازمندی‌ها: **Node.js 18.18+** (پیشنهادی 20 یا 22) و npm.
+**نیازمندی‌ها:** Node.js 18.18+ (پیشنهادی 20 یا 22) و npm.
 
 ```bash
-# ۱. گرفتن یک کپی از پروژه
-git clone https://github.com/mehrdadjahani86/DSU-webapp.git
-cd DSU-webapp
-
-# ۲. نصب وابستگی‌ها
+# ۱. نصب وابستگی‌ها
 npm install
 
-# ۳. ساخت فایل متغیرهای محیطی
+# ۲. ساخت فایل متغیرهای محیطی
 cp .env.example .env.local
-# سپس .env.local را باز کن و کلید OpenRouter خودت را بگذار
+# فایل .env.local را باز کن و مقادیر را پر کن
+
+# ۳. ساخت دیتابیس SQLite
+npx prisma db push
 
 # ۴. اجرای سرور توسعه
 npm run dev
 ```
 
-سپس مرورگر را روی [http://localhost:3000](http://localhost:3000) باز کن.
+مرورگر را روی [http://localhost:3000](http://localhost:3000) باز کن.
+
+---
+
+## اجرا با Docker
+
+**نیازمندی:** Docker و Docker Compose.
+
+```bash
+# ۱. کپی متغیرهای محیطی
+cp .env.example .env.local
+# فایل .env.local را باز کن و GAPGPT_API_KEY و ADMIN_PASSWORD را پر کن
+
+# ۲. ساخت و اجرا
+docker compose up -d --build
+
+# ۳. مشاهده لاگ‌ها
+docker compose logs -f miras
+```
+
+مرورگر: [http://localhost:3000](http://localhost:3000)
+
+دیتابیس SQLite داخل volume داکر (`miras_data`) نگه‌داری می‌شود و با restart از بین نمی‌رود.
+
+```bash
+# توقف
+docker compose down
+
+# توقف + حذف دیتابیس (احتیاط!)
+docker compose down -v
+
+# یا با npm scripts
+npm run docker:build
+npm run docker:up
+npm run docker:logs
+npm run docker:down
+```
+
+---
 
 ### متغیرهای محیطی (`.env.local`)
 
 ```env
-# کلید را از https://openrouter.ai/keys بگیر
-OPENROUTER_API_KEY=sk-or-v1-...
+# کلید از https://gapgpt.app/platform-v2/tokens
+GAPGPT_API_KEY=sk-...
 
-# مدل پیش‌فرض (قابل تغییر از پنل مدیریت)
-OPENROUTER_MODEL=google/gemma-4-31b-it:free
+# Base URL (الزامی برای GapGPT)
+GAPGPT_BASE_URL=https://api.gapgpt.app/v1
 
-# رمز ورود به پنل مدیریت
+# مدل AI — قابل تغییر از پنل مدیریت
+GAPGPT_MODEL=deepseek-v4-flash
+
+# رمز پنل مدیریت
 ADMIN_PASSWORD=change-me
+
+# مسیر دیتابیس SQLite (پیش‌فرض: data/miras.db)
+DATABASE_URL="file:./data/miras.db"
+
+# آدرس عمومی اپ
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+
+# billing — false در MVP
+BILLING_ENABLED=false
+
+# Rate limit: max درخواست AI در هر پنجره زمانی
+# AI_RATE_LIMIT_MAX=30
+# AI_RATE_LIMIT_WINDOW_MS=60000
 ```
-
-> **مهم:** فایل `.env.local` در `.gitignore` است و هرگز کامیت نمی‌شود. کلید API خود را عمومی نکن.
-
----
-
-## پنل مدیریت
-
-آدرس: **`/admin`** (مثلاً [http://localhost:3000/admin](http://localhost:3000/admin)). دکمه‌ای در منوی اصلی ندارد.
-
-برای ورود از مقدار `ADMIN_PASSWORD` در `.env.local` استفاده کن. در این پنل می‌توانی:
-
-1. **کاربران** را ببینی و تگ‌ها / نقاط قوت و ضعف / سطح / اسم آن‌ها را تغییر دهی.
-2. **مدل هوش مصنوعی، موضوعات و قالب همهٔ پرامپت‌ها** (پروفایل، نقشه راه، آزمون تشخیصی، میکروکلاس، کوییز، به‌روزرسانی پروفایل) را ویرایش کنی.
-3. **سؤالات آنبوردینگ** را تعریف کنی؛ هر تغییر یک **نسخهٔ جدید** می‌سازد و کاربران قبلی روی نسخهٔ خودشان باقی می‌مانند.
-
----
-
-## نکته دربارهٔ مدل رایگان
-
-مدل پیش‌فرض (`google/gemma-4-31b-it:free`) روی OpenRouter رایگان است اما گاهی **محدودیت نرخ (429)** یا خطای موقتی می‌دهد. برنامه به‌طور خودکار چند بار با تأخیر دوباره تلاش می‌کند و در صورت خطا پیام واضح و دکمهٔ «تلاش دوباره» نشان می‌دهد. برای پایداری بیشتر می‌توانی از پنل مدیریت یک مدل دیگر انتخاب کنی.
 
 ---
 
@@ -84,22 +117,36 @@ ADMIN_PASSWORD=change-me
 ```
 src/
   app/
-    page.tsx               # خانه / داشبورد
-    onboarding/            # ۴ سؤال آنبوردینگ
-    diagnostic/            # آزمون تشخیصی تطبیقی
-    path/                  # نقشه راه + جزئیات هر مرحله
-    learn/[stageId]/[lessonId]/  # میکروکلاس + کوییز + نتیجه
-    profile/               # پروفایل، تگ‌ها، گواهینامه
-    admin/                 # پنل مدیریت
-    api/                   # روت‌های سرور (هوش مصنوعی + ادمین)
-  components/              # BottomNav، LessonRenderer، UI
+    page.tsx                     # خانه / داشبورد
+    onboarding/                  # آنبوردینگ
+    select-course/               # انتخاب موضوع + سرتیفیکیت
+    diagnostic/                  # آزمون تشخیصی تطبیقی
+    path/                        # نقشه راه + جزئیات سرفصل
+    learn/[stageId]/[lessonId]/  # میکروکلاس + کوییز
+    stage-exam/[stageId]/        # آزمون پایان سرفصل
+    profile/                     # پروفایل + گواهینامه
+    admin/                       # پنل مدیریت
+    api/                         # API routes
+  components/
   lib/
-    ai.ts                  # کلاینت OpenRouter + استخراج JSON
-    engine.ts              # منطق ساخت پروفایل/نقشه/درس/کوییز
-    db.ts                  # دیتابیس فایل‌محور
-    defaults.ts            # پرامپت‌ها و سؤالات پیش‌فرض
-    types.ts               # مدل داده‌ها
-data/db.json               # داده‌های زمان اجرا (gitignore)
+    ai.ts                        # OpenRouter client
+    engine.ts                    # منطق اصلی + AI orchestration
+    db.ts                        # shim -> DataStore
+    store/
+      index.ts                   # getStore/setStore factory
+      sqlite-store.ts            # SqliteStore (Prisma + SQLite)
+      types.ts                   # DataStore interface
+      shared-cache.ts            # کلید کش اشتراکی درس
+    access.ts                    # access control (billing gate)
+    identity.ts                  # userId management
+    rate-limit.ts                # AI rate limiting
+    billing/                     # Subscription types + NoopProvider
+    config.ts                    # feature flags
+    types.ts                     # domain types
+    defaults.ts                  # prompts + onboarding defaults
+prisma/schema.prisma             # SQLite schema
+data/miras.db                    # runtime DB (gitignore)
+docs/ai-context/                 # مستندات برای AI
 ```
 
 ---
@@ -107,8 +154,27 @@ data/db.json               # داده‌های زمان اجرا (gitignore)
 ## دستورها
 
 ```bash
-npm run dev     # سرور توسعه
-npm run build   # بیلد production
-npm run start   # اجرای بیلد
-npm run lint    # بررسی لینت
+npm run dev          # سرور توسعه
+npm run build        # بیلد production
+npm run lint         # بررسی لینت
+npx prisma db push   # اعمال schema به DB
+npx prisma studio    # UI مستقیم روی دیتابیس
 ```
+
+---
+
+## پنل مدیریت
+
+آدرس: `/admin` — بدون لینک در منوی اصلی.
+رمز: مقدار `ADMIN_PASSWORD` در `.env.local`.
+
+---
+
+## مهاجرت از db.json به Postgres (آینده)
+
+فقط کافی است:
+1. در `prisma/schema.prisma` مقدار `provider` را از `sqlite` به `postgresql` تغییر دهید
+2. `DATABASE_URL` را به PostgreSQL تنظیم کنید
+3. `npx prisma migrate dev` را اجرا کنید
+
+`engine.ts`، `db.ts` و همه routes دست‌نخورده باقی می‌مانند.

@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   completeDiagnostic,
+  fetchUser,
   generateDiagnostic,
   getUserId,
 } from "@/lib/client";
@@ -12,7 +13,8 @@ import type {
   DiagnosticQuestion,
   DiagnosticResult,
 } from "@/lib/types";
-import { AiThinking, ErrorBox, PrimaryButton, ProgressBar } from "@/components/ui";
+import { AiLoading } from "@/components/AiLoading";
+import { ErrorBox, PrimaryButton, ProgressBar } from "@/components/ui";
 
 const MAX_QUESTIONS = 6;
 const ORDER: Difficulty[] = ["easy", "medium", "hard"];
@@ -52,6 +54,11 @@ export default function DiagnosticPage() {
     const userId = getUserId();
     if (!userId) {
       router.replace("/onboarding");
+      return;
+    }
+    const { user } = await fetchUser(userId);
+    if (!user.selectedCertificateId) {
+      router.replace("/select-course");
       return;
     }
     setPhase("loading");
@@ -100,7 +107,7 @@ export default function DiagnosticPage() {
     setDifficulty(nextDiff);
 
     if (nextAnswered.length >= MAX_QUESTIONS || pool.length === 0) {
-      await finish(nextAnswered);
+      void finish(nextAnswered);
       return;
     }
     const nxt = pickNext(pool, nextDiff);
@@ -111,7 +118,6 @@ export default function DiagnosticPage() {
   const finish = async (final: DiagnosticResult["answers"]) => {
     const userId = getUserId();
     if (!userId) return;
-    setPhase("building");
     const scoreByTopic: DiagnosticResult["scoreByTopic"] = {};
     for (const a of final) {
       const s = (scoreByTopic[a.topic] ||= { correct: 0, total: 0 });
@@ -125,7 +131,7 @@ export default function DiagnosticPage() {
     };
     try {
       await completeDiagnostic(userId, diagnostic);
-      router.push("/path?new=1");
+      router.push("/?roadmap=building");
     } catch (e) {
       setError(e instanceof Error ? e.message : "خطا");
       setPhase("error");
@@ -133,9 +139,9 @@ export default function DiagnosticPage() {
   };
 
   if (phase === "loading")
-    return <AiThinking text="در حال ساختن آزمون تشخیصی مخصوص تو..." />;
+    return <AiLoading text="در حال ساختن آزمون تشخیصی مخصوص تو..." />;
   if (phase === "building")
-    return <AiThinking text="عالی بود! حالا در حال ساختن پروفایل و نقشه راه تو..." />;
+    return <AiLoading text="عالی بود! میراث داره مسیر اختصاصیت رو طراحی می‌کنه..." />;
   if (phase === "error")
     return <ErrorBox message={error || "خطا"} onRetry={start} />;
   if (!current) return null;

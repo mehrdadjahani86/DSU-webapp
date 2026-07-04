@@ -9,7 +9,7 @@ const items = [
   { href: "/profile", label: "پروفایل", icon: UserIcon },
 ];
 
-const HIDDEN_PREFIXES = ["/onboarding", "/diagnostic", "/admin"];
+const HIDDEN_PREFIXES = ["/onboarding", "/select-course", "/diagnostic", "/admin", "/stage-exam"];
 
 export default function BottomNav() {
   const pathname = usePathname();

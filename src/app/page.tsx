@@ -1,17 +1,65 @@
 "use client";
 
+import { Suspense, useEffect, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { useUser } from "@/lib/useUser";
-import { Loading, ProgressBar, PrimaryButton, SparkIcon } from "@/components/ui";
+import { triggerRoadmapBuild } from "@/lib/client";
+import { getUserId } from "@/lib/client";
+import Modal from "@/components/Modal";
+import { Loading, PrimaryButton, ProgressBar, SparkIcon } from "@/components/ui";
 import type { User } from "@/lib/types";
 
-export default function HomePage() {
-  const { user, loading } = useUser();
+export default function Page() {
+  return (
+    <Suspense fallback={<Loading text="در حال بارگذاری..." />}>
+      <HomePage />
+    </Suspense>
+  );
+}
+
+function HomePage() {
+  const { user, loading, reload } = useUser();
+  const searchParams = useSearchParams();
+  const [showRoadmapModal, setShowRoadmapModal] = useState(false);
+
+  useEffect(() => {
+    if (searchParams.get("roadmap") === "building" || user?.roadmapStatus === "building") {
+      setShowRoadmapModal(true);
+    }
+  }, [searchParams, user?.roadmapStatus]);
+
+  useEffect(() => {
+    if (user?.roadmapStatus !== "building") return;
+    const id = setInterval(() => void reload(), 8000);
+    return () => clearInterval(id);
+  }, [user?.roadmapStatus, reload]);
 
   if (loading) return <Loading text="در حال بارگذاری..." />;
   if (!user) return <Welcome />;
-  if (!user.roadmap) return <ResumeOnboarding user={user} />;
-  return <Dashboard user={user} />;
+  if (!user.selectedCertificateId) return <ResumeSelectCourse user={user} />;
+  if (!user.roadmap && user.roadmapStatus !== "building")
+    return <ResumeOnboarding user={user} />;
+
+  return (
+    <>
+      {user.roadmapStatus === "building" ? (
+        <BuildingDashboard user={user} onRetry={reload} />
+      ) : (
+        <Dashboard user={user} />
+      )}
+      <Modal
+        open={showRoadmapModal}
+        title="میراث داره مسیر تو رو می‌سازه"
+        onConfirm={() => setShowRoadmapModal(false)}
+      >
+        <p>
+          آزمون تشخیصیت تموم شد! الان میراث داره پروفایل و نقشه راه اختصاصیت رو
+          طراحی می‌کنه. وقتی آماده شد بهت خبر می‌دیم.
+        </p>
+      </Modal>
+    </>
+  );
 }
 
 function Welcome() {
@@ -21,7 +69,7 @@ function Welcome() {
         <span className="flex h-16 w-16 items-center justify-center rounded-3xl btn-primary">
           <SparkIcon />
         </span>
-        <h1 className="text-2xl font-bold text-ink">دانشگاه دیجیتال</h1>
+        <h1 className="text-2xl font-bold text-ink">آکادمی هوشمند میراث</h1>
         <p className="max-w-xs text-sm leading-7 text-muted">
           مسیر ورود به دیجیتال مارکتینگ — شخصی‌سازی‌شده برای تو، با کمک هوش مصنوعی.
         </p>
@@ -57,19 +105,83 @@ function Feature({ text }: { text: string }) {
   );
 }
 
+function ResumeSelectCourse({ user }: { user: User }) {
+  return (
+    <div className="flex flex-col gap-5 pt-8">
+      <div className="glass animate-in rounded-3xl p-6 text-center">
+        <h2 className="text-xl font-bold text-ink">سلام {user.callName} 👋</h2>
+        <p className="mt-2 text-sm leading-7 text-muted">
+          حالا موضوع و سرتیفیکیت مورد نظرت رو انتخاب کن — میراث مسیر اختصاصیت رو می‌سازه.
+        </p>
+      </div>
+      <Link href="/select-course">
+        <PrimaryButton>انتخاب مسیر یادگیری</PrimaryButton>
+      </Link>
+    </div>
+  );
+}
+
 function ResumeOnboarding({ user }: { user: User }) {
   return (
     <div className="flex flex-col gap-5 pt-8">
       <div className="glass animate-in rounded-3xl p-6 text-center">
         <h2 className="text-xl font-bold text-ink">سلام {user.callName} 👋</h2>
         <p className="mt-2 text-sm leading-7 text-muted">
-          اطلاعات اولیه‌ات ثبت شد. حالا با یک آزمون کوتاه سطحت رو می‌سنجیم تا مسیر
-          مخصوص خودت ساخته بشه.
+          اطلاعات اولیه‌ات ثبت شد. با یک آزمون کوتاه سطحت رو می‌سنجیم تا میراث مسیر
+          مخصوص خودت رو بسازه.
         </p>
       </div>
       <Link href="/diagnostic">
         <PrimaryButton>شروع آزمون تشخیصی</PrimaryButton>
       </Link>
+    </div>
+  );
+}
+
+function BuildingDashboard({
+  user,
+  onRetry,
+}: {
+  user: User;
+  onRetry: () => void;
+}) {
+  const retry = async () => {
+    const id = getUserId();
+    if (id) {
+      await triggerRoadmapBuild(id);
+      onRetry();
+    }
+  };
+
+  return (
+    <div className="flex flex-col gap-5 pt-4">
+      <header>
+        <p className="text-sm text-muted">سلام</p>
+        <h1 className="text-xl font-bold text-ink">{user.callName} 👋</h1>
+      </header>
+      <div className="glass-strong animate-in rounded-3xl p-6 text-center">
+        <p className="text-3xl">🗺️</p>
+        <h2 className="mt-2 text-lg font-bold text-ink">
+          {user.roadmapStatus === "error"
+            ? "ساخت مسیر با مشکل مواجه شد"
+            : "میراث داره مسیر تو رو می‌سازه..."}
+        </h2>
+        <p className="mt-2 text-sm leading-7 text-muted">
+          {user.roadmapStatus === "error"
+            ? "نگران نباش — می‌تونی دوباره تلاش کنی."
+            : "پروفایل و نقشه راه اختصاصیت داره آماده می‌شه. وقتی تموم شد بهت خبر می‌دیم."}
+        </p>
+        {user.roadmapStatus === "building" && (
+          <div className="mt-4">
+            <ProgressBar value={45} />
+          </div>
+        )}
+        {user.roadmapStatus === "error" && (
+          <PrimaryButton className="mt-4" onClick={() => void retry()}>
+            تلاش دوباره
+          </PrimaryButton>
+        )}
+      </div>
     </div>
   );
 }

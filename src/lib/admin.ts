@@ -11,3 +11,10 @@ export async function isAdmin(): Promise<boolean> {
   const token = store.get(ADMIN_COOKIE)?.value;
   return !!token && token === adminPassword();
 }
+
+export async function requireAdmin(): Promise<Response | null> {
+  if (!(await isAdmin())) {
+    return Response.json({ error: "دسترسی ندارید." }, { status: 401 });
+  }
+  return null;
+}
